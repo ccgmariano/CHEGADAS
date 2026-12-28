@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lineup → AIS | Monitor Portuário</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0369a1;
+      --accent-soft: #e0f2fe;
+
+      --atracado-bg: #dcfce7;
+      --atracado-fg: #166534;
+      --atracado-dot: #16a34a;
+
+      --navegando-bg: #dbeafe;
+      --navegando-fg: #1e40af;
+      --navegando-dot: #2563eb;
+
+      --fundeado-bg: #fef3c7;
+      --fundeado-fg: #92400e;
+      --fundeado-dot: #d97706;
+
+      --previsto-bg: #f1f5f9;
+      --previsto-fg: #475569;
+      --previsto-dot: #64748b;
+
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0c2d48 0%, #07476d 100%);
+      color: #fff;
+      padding: 20px 16px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    .port-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .port-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 6px 12px;
+    }
+
+    .port-select-wrap label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 600;
+    }
+
+    #port-select {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    #port-select option {
+      color: #0f172a;
+      background: #fff;
+    }
+
+    .btn-refresh {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-refresh:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .meta-strip span strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    main {
+      padding: 20px 16px 40px;
+      flex: 1;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      border-color: #cbd5e1;
+    }
+
+    .kpi-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.14);
+    }
+
+    .kpi-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-atracado { background: var(--atracado-dot); }
+    .dot-navegando { background: var(--navegando-dot); }
+    .dot-fundeado { background: var(--fundeado-dot); }
+    .dot-previsto { background: var(--previsto-dot); }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 340px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.12);
+    }
+
+    .search-box::before {
+      content: "⌕";
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .vessel-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .vessel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .vessel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vessel-title {
+      min-width: 0;
+    }
+
+    .vessel-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .vessel-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-atracado { background: var(--atracado-bg); color: var(--atracado-fg); }
+    .badge-navegando { background: var(--navegando-bg); color: var(--navegando-fg); }
+    .badge-fundeado { background: var(--fundeado-bg); color: var(--fundeado-fg); }
+    .badge-previsto { background: var(--previsto-bg); color: var(--previsto-fg); }
+
+    .ais-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .ais-panel.live {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+    }
+
+    .ais-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .ais-eta {
+      margin-top: 5px;
+      font-size: 0.86rem;
+      color: #0369a1;
+      font-weight: 700;
+    }
+
+    .ais-sub {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      font-size: 0.81rem;
+    }
+
+    .detail-item {
+      min-width: 0;
+    }
+
+    .detail-label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .detail-val {
+      color: var(--text);
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .empty-state, .error-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .error-state {
+      border-color: #fca5a5;
+      color: #991b1b;
+      background: #fef2f2;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 760px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .vessel-list {
+        grid-template-columns: 1fr;
+      }
+      .search-box {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">⚓</div>
+          <div>
+            <h1>Monitor Portuário · Lineup → AIS</h1>
+            <p id="port-subtitle">Carregando dados do porto...</p>
+          </div>
+        </div>
+        <div class="port-controls">
+          <div class="port-select-wrap">
+            <label for="port-select">Porto</label>
+            <select id="port-select" aria-label="Selecionar porto"></select>
+          </div>
+          <button class="btn-refresh" id="btn-refresh" type="button">Atualizar</button>
+        </div>
+      </div>
+      <div class="meta-strip" id="meta-strip">
+        <span>Última coleta: <strong id="meta-updated">—</strong></span>
+        <span>RDO oficial: <strong id="meta-rdo">—</strong></span>
+        <span>Janela AIS: <strong id="meta-window">5 dias</strong></span>
+        <span>Com sinal AIS: <strong id="meta-live">—</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="kpi-grid" aria-label="Resumo por situação">
+        <div class="kpi-card" data-status="atracado">
+          <div class="kpi-label"><span class="dot dot-atracado"></span>Atracados</div>
+          <div class="kpi-value" id="kpi-atracado">0</div>
+        </div>
+        <div class="kpi-card" data-status="navegando">
+          <div class="kpi-label"><span class="dot dot-navegando"></span>Navegando</div>
+          <div class="kpi-value" id="kpi-navegando">0</div>
+        </div>
+        <div class="kpi-card" data-status="fundeado">
+          <div class="kpi-label"><span class="dot dot-fundeado"></span>Fundeados</div>
+          <div class="kpi-value" id="kpi-fundeado">0</div>
+        </div>
+        <div class="kpi-card" data-status="previsto">
+          <div class="kpi-label"><span class="dot dot-previsto"></span>Previstos</div>
+          <div class="kpi-value" id="kpi-previsto">0</div>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Filtros">
+        <div class="filters" id="filter-pills">
+          <button class="filter-btn active" data-filter="all" type="button">Todos (<span id="cnt-all">0</span>)</button>
+          <button class="filter-btn" data-filter="atracado" type="button">Atracados</button>
+          <button class="filter-btn" data-filter="navegando" type="button">Navegando</button>
+          <button class="filter-btn" data-filter="fundeado" type="button">Fundeados</button>
+          <button class="filter-btn" data-filter="previsto" type="button">Previstos</button>
+        </div>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar navio, carga, operador, berço..." autocomplete="off" />
+        </div>
+      </section>
+
+      <section id="content-area" aria-live="polite">
+        <div class="empty-state">Carregando navios...</div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span id="footer-source">Fonte de lineup: —</span>
+      <span>AIS: <a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters AIS</a> · Atualização automática via GitHub Actions</span>
+    </div>
+  </footer>
+
+  <script>
+    const state = {
+      ports: [],
+      currentPort: null,
+      payload: null,
+      filter: "all",
+      query: "",
+    };
+
+    const STATUS_LABELS = {
+      atracado: "Atracado",
+      navegando: "Navegando",
+      fundeado: "Fundeado",
+      previsto: "Previsto",
+    };
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDateTimeBR(isoStr) {
+      if (!isoStr) return "—";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return new Intl.DateTimeFormat("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "America/Sao_Paulo",
+      }).format(d);
+    }
+
+    function formatShortDateBR(isoStr) {
+      if (!isoStr) return "—";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return new Intl.DateTimeFormat("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "America/Sao_Paulo",
+      }).format(d);
+    }
+
+    function formatTonsBR(val) {
+      if (val === null || val === undefined) return "—";
+      return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(val) + " t";
+    }
+
+    function formatAgeBR(isoStr) {
+      if (!isoStr) return "";
+      const diffMin = Math.max(0, Math.round((Date.now() - new Date(isoStr).getTime()) / 60000));
+      if (diffMin < 2) return "agora";
+      if (diffMin < 60) return `há ${diffMin} min`;
+      const h = (diffMin / 60).toFixed(1).replace(".", ",");
+      return `há ${h}h`;
+    }
+
+    function renderVesselCard(v) {
+      const status = v.status || "previsto";
+      const label = STATUS_LABELS[status] || status;
+      const ids = [];
+      if (v.berth) ids.push(`Berço ${escapeHtml(v.berth)}`);
+      if (v.voyage) ids.push(`VG ${escapeHtml(v.voyage)}`);
+      if (v.flag) ids.push(escapeHtml(v.flag));
+      if (v.mmsi) ids.push(`MMSI ${escapeHtml(v.mmsi)}`);
+      if (v.imo) ids.push(`IMO ${escapeHtml(v.imo)}`);
+
+      let aisHtml = "";
+      if (v.ais && v.ais_recent) {
+        const metrics = [];
+        if (v.ais.distance_br) metrics.push(`📍 ${escapeHtml(v.ais.distance_br)}`);
+        if (v.ais.speed_br) metrics.push(`⚡ ${escapeHtml(v.ais.speed_br)}`);
+        if (v.ais.destination) metrics.push(`🧭 ${escapeHtml(v.ais.destination)}`);
+
+        let etaBlock = "";
+        if (status === "navegando" && v.remaining_br) {
+          etaBlock = `<div class="ais-eta">ETA dinâmico: ${escapeHtml(formatShortDateBR(v.eta_dynamic))} (${escapeHtml(v.remaining_br)})</div>`;
+        } else if (status === "atracado" && v.etd_lineup) {
+          etaBlock = `<div class="ais-eta">Saída prevista (lineup): ${escapeHtml(formatShortDateBR(v.etd_lineup))}</div>`;
+        } else if (v.eta_lineup) {
+          etaBlock = `<div class="ais-eta">ETA lineup: ${escapeHtml(formatShortDateBR(v.eta_lineup))}</div>`;
+        }
+
+        const subParts = [`Sinal AIS ${formatAgeBR(v.ais.seen)}`];
+        if (v.ais.near) subParts.push(`próximo a ${v.ais.near}`);
+        if (v.ais_note) subParts.push(v.ais_note);
+
+        aisHtml = `
+          <div class="ais-panel live">
+            <div class="ais-metrics">${metrics.map(m => `<span>${m}</span>`).join("")}</div>
+            ${etaBlock}
+            <div class="ais-sub">${escapeHtml(subParts.join(" · "))}</div>
+          </div>
+        `;
+      } else {
+        const primaryDate = status === "atracado"
+          ? `Atracação: ${formatShortDateBR(v.eta_lineup)}${v.etd_lineup ? " · Saída prev.: " + formatShortDateBR(v.etd_lineup) : ""}`
+          : `ETA lineup: ${formatShortDateBR(v.eta_lineup)}`;
+        aisHtml = `
+          <div class="ais-panel">
+            <div class="ais-metrics"><span>📅 ${escapeHtml(primaryDate)}</span></div>
+            <div class="ais-sub">${escapeHtml(v.ais_note || "Aguardando sinal AIS")}</div>
+          </div>
+        `;
+      }
+
+      const tonsText = v.tonnage_done != null && v.tonnage_planned != null
+        ? `${formatTonsBR(v.tonnage_done)} / ${formatTonsBR(v.tonnage_planned)}`
+        : formatTonsBR(v.tonnage_planned);
+
+      return `
+        <article class="vessel-card">
+          <div class="vessel-head">
+            <div class="vessel-title">
+              <div class="vessel-name">${escapeHtml(v.name)}</div>
+              <div class="vessel-sub">${ids.join(" · ") || "Sem identificadores adicionais"}</div>
+            </div>
+            <span class="badge badge-${escapeHtml(status)}">
+              <span class="dot dot-${escapeHtml(status)}"></span>
+              ${escapeHtml(label)}
+            </span>
+          </div>
+          ${aisHtml}
+          <div class="details-grid">
+            <div class="detail-item">
+              <span class="detail-label">Carga</span>
+              <span class="detail-val">${escapeHtml(v.cargo || "—")}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Volume</span>
+              <span class="detail-val">${escapeHtml(tonsText)}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Operador</span>
+              <span class="detail-val">${escapeHtml(v.operator || "—")}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Agência</span>
+              <span class="detail-val">${escapeHtml(v.agency || "—")}</span>
+            </div>
+            ${v.origin ? `
+              <div class="detail-item">
+                <span class="detail-label">Origem</span>
+                <span class="detail-val">${escapeHtml(v.origin)}</span>
+              </div>
+            ` : ""}
+            ${v.loa_m ? `
+              <div class="detail-item">
+                <span class="detail-label">LOA</span>
+                <span class="detail-val">${escapeHtml(String(v.loa_m).replace(".", ","))} m</span>
+              </div>
+            ` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      const data = state.payload;
+      if (!data) return;
+
+      const s = data.summary || {};
+      document.getElementById("port-subtitle").textContent =
+        `${data.port.name}${data.port.unlocode ? " · " + data.port.unlocode : ""} · Fator costeiro ${String(data.port.coastal_factor).replace(".", ",")}`;
+      document.getElementById("meta-updated").textContent = formatDateTimeBR(data.updated_at);
+      document.getElementById("meta-rdo").textContent = formatDateTimeBR(data.rdo_emitted_at);
+      document.getElementById("meta-window").textContent = `${data.eta_window_days || 5} dias (${s.ais_window_count ?? 0} navios)`;
+      document.getElementById("meta-live").textContent = `${s.ais_live_count ?? 0} ativos`;
+
+      document.getElementById("kpi-atracado").textContent = s.atracado ?? 0;
+      document.getElementById("kpi-navegando").textContent = s.navegando ?? 0;
+      document.getElementById("kpi-fundeado").textContent = s.fundeado ?? 0;
+      document.getElementById("kpi-previsto").textContent = s.previsto ?? 0;
+      document.getElementById("cnt-all").textContent = s.total ?? 0;
+
+      const sourceLink = data.port.source_url
+        ? `<a href="${escapeHtml(data.port.source_url)}" target="_blank" rel="noopener">${escapeHtml(data.source_used || data.port.source_name || "Fonte oficial")}</a>`
+        : escapeHtml(data.source_used || "—");
+      document.getElementById("footer-source").innerHTML = `Fonte de lineup: ${sourceLink}`;
+
+      // Atualiza estado visual dos filtros
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === state.filter);
+      });
+      document.querySelectorAll(".kpi-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.status === state.filter);
+      });
+
+      const q = state.query.trim().toLowerCase();
+      const filtered = (data.vessels || []).filter(v => {
+        if (state.filter !== "all" && v.status !== state.filter) return false;
+        if (!q) return true;
+        const hay = [
+          v.name, v.cargo, v.operator, v.agency, v.berth, v.origin, v.mmsi, v.imo
+        ].filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      const container = document.getElementById("content-area");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">Nenhum navio encontrado para o filtro atual.</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="vessel-list">${filtered.map(renderVesselCard).join("")}</div>`;
+    }
+
+    async function loadPortData(portCode) {
+      const container = document.getElementById("content-area");
+      container.innerHTML = `<div class="empty-state">Carregando dados de ${escapeHtml(portCode)}...</div>`;
+      try {
+        const resp = await fetch(`./data/${encodeURIComponent(portCode)}.json?t=${Date.now()}`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        state.payload = await resp.json();
+        state.currentPort = portCode;
+        const url = new URL(window.location.href);
+        url.searchParams.set("porto", portCode);
+        window.history.replaceState({}, "", url);
+        render();
+      } catch (err) {
+        container.innerHTML = `
+          <div class="error-state">
+            Não foi possível carregar <code>data/${escapeHtml(portCode)}.json</code> (${escapeHtml(err.message)}).<br/>
+            Execute <code>python update_lineup.py</code> ou aguarde a primeira execução do GitHub Actions.
+          </div>
+        `;
+      }
+    }
+
+    async function init() {
+      const select = document.getElementById("port-select");
+      try {
+        const resp = await fetch(`./config/ports.json?t=${Date.now()}`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const cfg = await resp.json();
+        state.ports = (cfg.ports || []).filter(p => p.active !== false);
+      } catch {
+        state.ports = [{ code: "imbituba", name: "Porto de Imbituba (SCPar)" }];
+      }
+
+      select.innerHTML = state.ports
+        .map(p => `<option value="${escapeHtml(p.code)}">${escapeHtml(p.name)}</option>`)
+        .join("");
+
+      const params = new URLSearchParams(window.location.search);
+      const requested = params.get("porto");
+      const initial = state.ports.some(p => p.code === requested)
+        ? requested
+        : (state.ports[0]?.code || "imbituba");
+
+      select.value = initial;
+      await loadPortData(initial);
+    }
+
+    document.getElementById("port-select").addEventListener("change", e => {
+      state.filter = "all";
+      state.query = "";
+      document.getElementById("search-input").value = "";
+      loadPortData(e.target.value);
+    });
+
+    document.getElementById("btn-refresh").addEventListener("click", () => {
+      if (state.currentPort) loadPortData(state.currentPort);
+    });
+
+    document.getElementById("filter-pills").addEventListener("click", e => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      render();
+    });
+
+    document.querySelectorAll(".kpi-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const target = card.dataset.status;
+        state.filter = state.filter === target ? "all" : target;
+        render();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", e => {
+      state.query = e.target.value;
+      render();
+    });
+
+    init();
+  </script>
+</body>
+</html>

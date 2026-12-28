@@ -1,0 +1,28 @@
+{
+  "ports": [
+    {
+      "code": "imbituba",
+      "name": "Porto de Imbituba (SCPar)",
+      "short_name": "Imbituba",
+      "state": "SC",
+      "unlocode": "BRIBB",
+      "active": true,
+      "coords": {
+        "lat": -28.2305,
+        "lon": -48.6525
+      },
+      "coastal_factor": 1.12,
+      "destination_aliases": [
+        "BRIBB",
+        "BRIMR",
+        "BRBIB",
+        "IMBITUBA"
+      ],
+      "collector": "collectors.imbituba_scpar",
+      "source_name": "SCPar — RDO (SisTrafegus)",
+      "source_url": "https://portodeimbituba.com.br/downloads/rdo.pdf",
+      "fallback_url": "https://portodeimbituba.com.br/",
+      "timezone": "America/Sao_Paulo"
+    }
+  ]
+}

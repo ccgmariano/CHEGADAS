@@ -1,0 +1,46 @@
+name: Atualizar Lineup e AIS
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lineup-ais-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Executar motor Lineup -> AIS
+        env:
+          OPENWATERS_TOKEN: ${{ secrets.OPENWATERS_TOKEN }}
+        run: python update_lineup.py
+
+      - name: Commit e push somente se houver alteração em data/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet -- data/; then
+            echo "Nenhuma alteração em data/. Pulando commit."
+            exit 0
+          fi
+          git commit -m "chore(data): atualizar lineup e AIS ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git push
