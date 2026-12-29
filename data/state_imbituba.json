@@ -1,32 +1,32 @@
 {
   "port": "imbituba",
-  "updated_at": "2026-12-29T19:55:58.198296Z",
+  "updated_at": "2026-12-29T22:19:22.391146Z",
   "vessels": {
     "INDONESIAN BULKER#03": {
       "name": "INDONESIAN BULKER",
       "mmsi": 219031666,
       "was_berthed": false,
       "last_status": "navegando",
-      "last_ais_seen": "2026-12-29T19:55:58Z",
+      "last_ais_seen": "2026-12-29T22:19:13Z",
       "last_position": {
-        "lat": -27.588684999999998,
-        "lon": -47.57828333333334
+        "lat": -27.974958333333333,
+        "lon": -47.99741166666667
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "GHIBLI#04": {
       "name": "GHIBLI",
       "mmsi": 352004747,
       "was_berthed": false,
       "last_status": "previsto",
-      "last_ais_seen": "2026-12-29T19:55:42Z",
+      "last_ais_seen": "2026-12-29T22:16:42Z",
       "last_position": {
-        "lat": -23.928543333333334,
-        "lon": -46.33361166666667
+        "lat": -23.928545,
+        "lon": -46.33363833333333
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "AFRICAN PETREL#01": {
       "name": "AFRICAN PETREL",
@@ -36,7 +36,7 @@
       "last_ais_seen": null,
       "last_position": null,
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "CONDOR ARROW#05": {
       "name": "CONDOR ARROW",
@@ -46,7 +46,7 @@
       "last_ais_seen": null,
       "last_position": null,
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "OCEAN RELAY#01": {
       "name": "OCEAN RELAY",
@@ -56,98 +56,98 @@
       "last_ais_seen": null,
       "last_position": null,
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "BARTOLOMEU DIAS#121": {
       "name": "BARTOLOMEU DIAS",
       "mmsi": 710000872,
       "was_berthed": false,
       "last_status": "previsto",
-      "last_ais_seen": "2026-12-29T19:47:58Z",
+      "last_ais_seen": "2026-12-29T20:34:53Z",
       "last_position": {
-        "lat": -20.680926666666668,
-        "lon": -40.144218333333335
+        "lat": -20.885604999999998,
+        "lon": -40.22253666666666
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "OLYMPIA LOGGER#01": {
       "name": "OLYMPIA LOGGER",
       "mmsi": 563306900,
       "was_berthed": false,
       "last_status": "fundeado",
-      "last_ais_seen": "2026-12-29T19:55:25Z",
+      "last_ais_seen": "2026-12-29T22:16:25Z",
       "last_position": {
-        "lat": -28.218535,
-        "lon": -48.593205
+        "lat": -28.218805,
+        "lon": -48.59289166666667
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "PAIWAN FORTUNE#01": {
       "name": "PAIWAN FORTUNE",
       "mmsi": 636026360,
       "was_berthed": false,
       "last_status": "fundeado",
-      "last_ais_seen": "2026-12-29T19:53:59Z",
+      "last_ais_seen": "2026-12-29T22:17:59Z",
       "last_position": {
-        "lat": -28.178258333333336,
-        "lon": -48.59028166666667
+        "lat": -28.178675,
+        "lon": -48.58958166666666
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "KN PHOENIX#01": {
       "name": "KN PHOENIX",
       "mmsi": 352006849,
       "was_berthed": false,
       "last_status": "fundeado",
-      "last_ais_seen": "2026-12-29T19:54:36Z",
+      "last_ais_seen": "2026-12-29T22:18:36Z",
       "last_position": {
-        "lat": -28.24153,
-        "lon": -48.609363333333334
+        "lat": -28.241625,
+        "lon": -48.60897333333333
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "OSHIMA JAPAN#01": {
       "name": "OSHIMA JAPAN",
       "mmsi": 548652000,
       "was_berthed": true,
       "last_status": "atracado",
-      "last_ais_seen": "2026-12-29T19:53:58Z",
+      "last_ais_seen": "2026-12-29T22:17:07Z",
       "last_position": {
-        "lat": -28.230253333333334,
-        "lon": -48.654044999999996
+        "lat": -28.230308333333333,
+        "lon": -48.65405333333333
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "KAI RUI#01": {
       "name": "KAI RUI",
       "mmsi": 352003495,
       "was_berthed": true,
       "last_status": "atracado",
-      "last_ais_seen": "2026-12-29T19:53:35Z",
+      "last_ais_seen": "2026-12-29T20:33:56Z",
       "last_position": {
-        "lat": -28.230999999999998,
-        "lon": -48.650933333333334
+        "lat": -28.23098333333333,
+        "lon": -48.650949999999995
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     },
     "CARDIFF#14": {
       "name": "CARDIFF",
       "mmsi": 636016185,
       "was_berthed": true,
       "last_status": "atracado",
-      "last_ais_seen": "2026-12-29T19:53:55Z",
+      "last_ais_seen": "2026-12-29T22:17:55Z",
       "last_position": {
-        "lat": -28.226995,
-        "lon": -48.65264833333333
+        "lat": -28.227303333333335,
+        "lon": -48.65248
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T19:55:58.198296Z"
+      "last_updated": "2026-12-29T22:19:22.391146Z"
     }
   }
 }
