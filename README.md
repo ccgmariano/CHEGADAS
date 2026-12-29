@@ -34,7 +34,9 @@ python3 -m http.server 8000
 
 Abra `http://localhost:8000` no navegador.
 
-> **Token opcional:** a Open Waters AIS funciona sem token para uso pessoal. Caso precise de limites maiores no futuro, configure o secret `OPENWATERS_TOKEN` em **Settings → Secrets and variables → Actions** no GitHub (nunca grave chaves no código).
+> **Fontes AIS e secrets opcionais:**
+> * A **Open Waters AIS** funciona sem token para uso pessoal (opcionalmente aceita `OPENWATERS_TOKEN`).
+> * Para aumentar a cobertura costeira no Brasil, você pode criar uma chave gratuita em [aisstream.io](https://aisstream.io) e cadastrá-la como secret **`AISSTREAM_API_KEY`** em **Settings → Secrets and variables → Actions** no GitHub (nunca grave chaves no código). Quando configurada, o motor consulta o `aisstream.io` automaticamente para navios sem sinal recente (< 3h) na Open Waters.
 
 ## Publicação no GitHub Pages
 

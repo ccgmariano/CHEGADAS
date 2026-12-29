@@ -1,32 +1,32 @@
 {
   "port": "imbituba",
-  "updated_at": "2026-12-29T16:15:51.660149Z",
+  "updated_at": "2026-12-29T19:55:58.198296Z",
   "vessels": {
     "INDONESIAN BULKER#03": {
       "name": "INDONESIAN BULKER",
       "mmsi": 219031666,
       "was_berthed": false,
       "last_status": "navegando",
-      "last_ais_seen": "2026-12-29T03:19:59Z",
+      "last_ais_seen": "2026-12-29T19:55:58Z",
       "last_position": {
-        "lat": -24.209178333333334,
-        "lon": -46.41362
+        "lat": -27.588684999999998,
+        "lon": -47.57828333333334
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "GHIBLI#04": {
       "name": "GHIBLI",
       "mmsi": 352004747,
       "was_berthed": false,
       "last_status": "previsto",
-      "last_ais_seen": "2026-12-29T16:10:42Z",
+      "last_ais_seen": "2026-12-29T19:55:42Z",
       "last_position": {
-        "lat": -23.928506666666667,
-        "lon": -46.33363166666666
+        "lat": -23.928543333333334,
+        "lon": -46.33361166666667
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "AFRICAN PETREL#01": {
       "name": "AFRICAN PETREL",
@@ -36,7 +36,7 @@
       "last_ais_seen": null,
       "last_position": null,
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "CONDOR ARROW#05": {
       "name": "CONDOR ARROW",
@@ -46,7 +46,7 @@
       "last_ais_seen": null,
       "last_position": null,
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "OCEAN RELAY#01": {
       "name": "OCEAN RELAY",
@@ -56,95 +56,98 @@
       "last_ais_seen": null,
       "last_position": null,
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "BARTOLOMEU DIAS#121": {
       "name": "BARTOLOMEU DIAS",
       "mmsi": 710000872,
       "was_berthed": false,
       "last_status": "previsto",
-      "last_ais_seen": null,
-      "last_position": null,
+      "last_ais_seen": "2026-12-29T19:47:58Z",
+      "last_position": {
+        "lat": -20.680926666666668,
+        "lon": -40.144218333333335
+      },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "OLYMPIA LOGGER#01": {
       "name": "OLYMPIA LOGGER",
       "mmsi": 563306900,
       "was_berthed": false,
       "last_status": "fundeado",
-      "last_ais_seen": "2026-12-29T16:13:25Z",
+      "last_ais_seen": "2026-12-29T19:55:25Z",
       "last_position": {
-        "lat": -28.218955,
-        "lon": -48.59279166666667
+        "lat": -28.218535,
+        "lon": -48.593205
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "PAIWAN FORTUNE#01": {
       "name": "PAIWAN FORTUNE",
       "mmsi": 636026360,
       "was_berthed": false,
       "last_status": "fundeado",
-      "last_ais_seen": "2026-12-29T16:14:59Z",
+      "last_ais_seen": "2026-12-29T19:53:59Z",
       "last_position": {
-        "lat": -28.178155,
-        "lon": -48.590295
+        "lat": -28.178258333333336,
+        "lon": -48.59028166666667
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "KN PHOENIX#01": {
       "name": "KN PHOENIX",
       "mmsi": 352006849,
       "was_berthed": false,
       "last_status": "fundeado",
-      "last_ais_seen": "2026-12-29T16:15:16Z",
+      "last_ais_seen": "2026-12-29T19:54:36Z",
       "last_position": {
-        "lat": -28.241696666666666,
-        "lon": -48.609285
+        "lat": -28.24153,
+        "lon": -48.609363333333334
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "OSHIMA JAPAN#01": {
       "name": "OSHIMA JAPAN",
       "mmsi": 548652000,
       "was_berthed": true,
       "last_status": "atracado",
-      "last_ais_seen": "2026-12-29T16:15:12Z",
+      "last_ais_seen": "2026-12-29T19:53:58Z",
       "last_position": {
-        "lat": -28.23025,
-        "lon": -48.65405833333333
+        "lat": -28.230253333333334,
+        "lon": -48.654044999999996
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "KAI RUI#01": {
       "name": "KAI RUI",
       "mmsi": 352003495,
       "was_berthed": true,
       "last_status": "atracado",
-      "last_ais_seen": "2026-12-29T16:14:35Z",
+      "last_ais_seen": "2026-12-29T19:53:35Z",
       "last_position": {
-        "lat": -28.23095,
+        "lat": -28.230999999999998,
         "lon": -48.650933333333334
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     },
     "CARDIFF#14": {
       "name": "CARDIFF",
       "mmsi": 636016185,
       "was_berthed": true,
       "last_status": "atracado",
-      "last_ais_seen": "2026-12-29T16:14:55Z",
+      "last_ais_seen": "2026-12-29T19:53:55Z",
       "last_position": {
-        "lat": -28.227341666666668,
-        "lon": -48.65244499999999
+        "lat": -28.226995,
+        "lon": -48.65264833333333
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-29T16:15:51.660149Z"
+      "last_updated": "2026-12-29T19:55:58.198296Z"
     }
   }
 }

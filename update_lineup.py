@@ -9,6 +9,7 @@ regras de classificação e limpeza de saída, e gera data/<porto>.json.
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import json
 import math
@@ -28,6 +29,7 @@ DATA_DIR = ROOT_DIR / "data"
 MMSI_CACHE_PATH = DATA_DIR / "mmsi_cache.json"
 
 OPENWATERS_BASE = "https://ais.openwaters.io/v1"
+AISSTREAM_WS_URL = "wss://stream.aisstream.io/v0/stream"
 USER_AGENT = "lineup-ais/1.0 (+https://github.com/ccgmariano)"
 
 BRT = timezone(timedelta(hours=-3))
@@ -38,6 +40,8 @@ KNOT_TO_KMH = 1.852
 
 ETA_WINDOW_DAYS = 5
 AIS_MAX_AGE_HOURS = 24
+AIS_DYNAMIC_MAX_AGE_HOURS = 3   # Sinal > 3h não gera ETA dinâmico (cai para ETA SCPar)
+AISSTREAM_LISTEN_SECONDS = 18   # Janela curta de escuta no WebSocket AISStream.io
 
 BERTHED_MAX_DIST_KM = 2.8       # ~1,5 NM
 BERTHED_MAX_SPEED_KMH = 1.9     # ~1 nó
@@ -379,6 +383,191 @@ def fetch_vessels_by_mmsi(session: requests.Session, mmsis: list[int]) -> dict[i
     return results
 
 
+def _parse_iso_utc(ts_str: str | None) -> datetime | None:
+    if not ts_str:
+        return None
+    raw = ts_str.strip()
+    # AISStream usa "2026-12-29 19:50:12.123456 +0000 UTC"
+    if raw.endswith(" UTC"):
+        raw = raw[:-4].strip()
+        if raw.endswith(" +0000"):
+            raw = raw[:-6].strip() + "+00:00"
+        raw = raw.replace(" ", "T", 1)
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def is_ais_fresh_for_dynamic(ais: dict[str, Any] | None, now_utc: datetime) -> bool:
+    """Retorna True apenas se o sinal AIS tiver idade <= AIS_DYNAMIC_MAX_AGE_HOURS (3h)."""
+    if not ais or ais.get("lat") is None or ais.get("lon") is None:
+        return False
+    ts = _parse_iso_utc(ais.get("position_at") or ais.get("seen"))
+    if ts is None:
+        return False
+    return (now_utc - ts) <= timedelta(hours=AIS_DYNAMIC_MAX_AGE_HOURS)
+
+
+async def _listen_aisstream(
+    api_key: str,
+    mmsis: list[int],
+    listen_seconds: int = AISSTREAM_LISTEN_SECONDS,
+) -> dict[int, dict[str, Any]]:
+    import websockets
+
+    found: dict[int, dict[str, Any]] = {}
+    target_set = set(mmsis)
+    sub_msg = {
+        "APIKey": api_key,
+        "BoundingBoxes": [[[-90, -180], [90, 180]]],
+        "FiltersShipMMSI": [str(m) for m in sorted(target_set)[:50]],
+        "FilterMessageTypes": [
+            "PositionReport",
+            "StandardClassBPositionReport",
+            "ShipStaticData",
+        ],
+    }
+
+    async with websockets.connect(AISSTREAM_WS_URL, open_timeout=10, close_timeout=5) as ws:
+        await ws.send(json.dumps(sub_msg))
+        deadline = time.monotonic() + listen_seconds
+        got_position: set[int] = set()
+
+        while time.monotonic() < deadline and len(got_position) < len(target_set):
+            rem = max(0.5, deadline - time.monotonic())
+            try:
+                raw = await asyncio.wait_for(ws.recv(), timeout=rem)
+            except asyncio.TimeoutError:
+                break
+            try:
+                msg = json.loads(raw)
+            except Exception:
+                continue
+
+            if "error" in msg:
+                print(f"[aisstream] Erro retornado pelo servidor: {msg['error']}")
+                break
+
+            mtype = msg.get("MessageType")
+            meta = msg.get("MetaData") or {}
+            payload = (msg.get("Message") or {}).get(mtype) or {}
+            mmsi_raw = meta.get("MMSI") or payload.get("UserID")
+            if not mmsi_raw:
+                continue
+            mmsi = int(mmsi_raw)
+            if mmsi not in target_set:
+                continue
+
+            seen_dt = _parse_iso_utc(meta.get("time_utc")) or datetime.now(timezone.utc)
+            seen_iso = seen_dt.isoformat().replace("+00:00", "Z")
+            rec = found.setdefault(
+                mmsi,
+                {
+                    "mmsi": mmsi,
+                    "imo": None,
+                    "name": (meta.get("ShipName") or "").strip() or None,
+                    "flag": None,
+                    "callsign": None,
+                    "length": None,
+                    "beam": None,
+                    "draught": None,
+                    "ship_type": None,
+                    "destination": None,
+                    "sog_kn": None,
+                    "cog": None,
+                    "heading": None,
+                    "nav_status": None,
+                    "lat": None,
+                    "lon": None,
+                    "near": None,
+                    "position_at": None,
+                    "seen": seen_iso,
+                    "source": "aisstream",
+                },
+            )
+            rec["seen"] = seen_iso
+            if meta.get("ShipName"):
+                rec["name"] = str(meta["ShipName"]).strip()
+
+            if mtype in ("PositionReport", "StandardClassBPositionReport"):
+                lat = payload.get("Latitude", meta.get("latitude"))
+                lon = payload.get("Longitude", meta.get("longitude"))
+                if lat is not None and lon is not None and not (lat == 0 and lon == 0):
+                    rec["lat"] = float(lat)
+                    rec["lon"] = float(lon)
+                    rec["position_at"] = seen_iso
+                    got_position.add(mmsi)
+                sog = payload.get("Sog")
+                if sog is not None and float(sog) < 102.0:
+                    rec["sog_kn"] = float(sog)
+                cog = payload.get("Cog")
+                if cog is not None and float(cog) < 360.0:
+                    rec["cog"] = float(cog)
+                hdg = payload.get("TrueHeading")
+                if hdg is not None and int(hdg) < 360:
+                    rec["heading"] = int(hdg)
+                if payload.get("NavigationalStatus") is not None:
+                    rec["nav_status"] = payload.get("NavigationalStatus")
+            elif mtype == "ShipStaticData":
+                dest = (payload.get("Destination") or "").strip()
+                if dest:
+                    rec["destination"] = dest
+                imo = payload.get("ImoNumber")
+                if imo:
+                    rec["imo"] = int(imo)
+                if payload.get("Name"):
+                    rec["name"] = str(payload["Name"]).strip()
+                if payload.get("Type") is not None:
+                    rec["ship_type"] = payload.get("Type")
+
+    return {m: r for m, r in found.items() if r.get("lat") is not None and r.get("lon") is not None}
+
+
+def fetch_aisstream_positions(
+    mmsis: list[int],
+    existing_by_mmsi: dict[int, dict[str, Any]],
+    now_utc: datetime,
+) -> dict[int, dict[str, Any]]:
+    """Consulta opcional no AISStream.io (via secret AISSTREAM_API_KEY) para MMSIs sem sinal fresco (<3h)."""
+    api_key = os.environ.get("AISSTREAM_API_KEY", "").strip()
+    if not api_key:
+        return {}
+
+    target_mmsis = sorted(
+        {m for m in mmsis if not is_ais_fresh_for_dynamic(existing_by_mmsi.get(m), now_utc)}
+    )
+    if not target_mmsis:
+        return {}
+
+    try:
+        stream_hits = asyncio.run(_listen_aisstream(api_key, target_mmsis))
+    except Exception as exc:
+        print(f"[aisstream] Aviso na consulta complementar: {exc}")
+        return {}
+
+    merged: dict[int, dict[str, Any]] = {}
+    for mmsi, fresh in stream_hits.items():
+        old = existing_by_mmsi.get(mmsi)
+        if old:
+            old_ts = _parse_iso_utc(old.get("position_at") or old.get("seen"))
+            new_ts = _parse_iso_utc(fresh.get("position_at") or fresh.get("seen"))
+            if old_ts and new_ts and new_ts <= old_ts:
+                continue
+            # Preserva metadados estáticos (destino, IMO, bandeira) se o AISStream enviou só PositionReport
+            for field in ("destination", "imo", "flag", "name", "length", "beam", "ship_type"):
+                if not fresh.get(field) and old.get(field):
+                    fresh[field] = old[field]
+        merged[mmsi] = fresh
+
+    if merged:
+        print(f"[aisstream] Complemento recebido para {len(merged)} navio(s): {sorted(merged.keys())}")
+    return merged
+
+
 def process_port(
     session: requests.Session,
     port_cfg: dict[str, Any],
@@ -448,6 +637,11 @@ def process_port(
     remote_by_mmsi = fetch_vessels_by_mmsi(session, mmsis_to_fetch) if mmsis_to_fetch else {}
     ais_by_mmsi = {**remote_by_mmsi, **local_by_mmsi}
 
+    # 5b. Fonte complementar opcional: AISStream.io para MMSIs sem sinal fresco (< 3h)
+    aisstream_by_mmsi = fetch_aisstream_positions(list(mmsi_by_key.values()), ais_by_mmsi, now_utc)
+    if aisstream_by_mmsi:
+        ais_by_mmsi.update(aisstream_by_mmsi)
+
     # 6. Classificação, cálculo de distância/velocidade/ETA e regra de saída
     port_lat = port_cfg["coords"]["lat"]
     port_lon = port_cfg["coords"]["lon"]
@@ -471,6 +665,7 @@ def process_port(
 
         ais = ais_by_mmsi.get(mmsi) if (in_window and mmsi) else None
         ais_recent = is_ais_recent(ais, now_utc)
+        ais_fresh = is_ais_fresh_for_dynamic(ais, now_utc)
 
         dist_km: float | None = None
         speed_kmh: float | None = None
@@ -506,12 +701,15 @@ def process_port(
                 status = "atracado"
                 was_berthed = True
                 eta_source = "ais_berth"
-            elif speed_kmh > SAILING_MIN_SPEED_KMH and dest_matches:
+            elif speed_kmh > SAILING_MIN_SPEED_KMH and dest_matches and ais_fresh:
                 status = "navegando"
                 eta_source = "ais_dynamic"
                 remaining_hours = round(dist_km / speed_kmh, 2)
                 remaining_br = format_remaining_br(remaining_hours)
                 eta_dynamic = (now_brt + timedelta(hours=remaining_hours)).isoformat()
+            elif speed_kmh > SAILING_MIN_SPEED_KMH and dest_matches and not ais_fresh:
+                status = "previsto"
+                ais_note = f"Sinal AIS antigo (>{AIS_DYNAMIC_MAX_AGE_HOURS}h, provável alto-mar — mantido ETA do lineup)"
             else:
                 # Fallback: destino ausente/divergente ou navio parado fora do cais
                 if v.get("lineup_status") == "fundeado":
