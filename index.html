@@ -338,6 +338,11 @@
       font-size: 0.76rem;
     }
 
+    .ais-stale {
+      color: #b45309;
+      font-weight: 600;
+    }
+
     .cargo-col,
     .op-col {
       font-size: 0.82rem;
@@ -597,8 +602,13 @@
       let aisHtml = `<span class="ais-muted">—</span>`;
       if (v.ais && v.ais_recent) {
         const line1 = [v.ais.distance_br, v.ais.speed_br].filter(Boolean).join(" · ");
-        const line2 = v.ais.destination ? v.ais.destination : fmtAge(v.ais.seen);
-        aisHtml = `<div>${esc(line1)}</div><div class="eta-sub">${esc(line2)}</div>`;
+        const seenMs = v.ais.seen ? new Date(v.ais.seen).getTime() : NaN;
+        const ageHours = Number.isNaN(seenMs) ? 0 : (Date.now() - seenMs) / 3600000;
+        const isStale = ageHours >= 2;
+        const seenText = v.ais.seen ? `${fmtShort(v.ais.seen)} (${fmtAge(v.ais.seen)})` : "";
+        const line2Parts = [v.ais.destination, seenText].filter(Boolean);
+        const titleAttr = v.ais.seen ? ` title="Último sinal AIS: ${esc(fmtShort(v.ais.seen))} (${esc(fmtAge(v.ais.seen))})"` : "";
+        aisHtml = `<div>${esc(line1)}</div><div class="eta-sub${isStale ? " ais-stale" : ""}"${titleAttr}>${esc(line2Parts.join(" · "))}</div>`;
       } else if (v.ais_in_window) {
         aisHtml = `<span class="ais-muted">Sem sinal AIS</span>`;
       }
@@ -611,7 +621,7 @@
       const tons = fmtTons(v.tonnage_planned);
       if (tons) extras.push(`<span>Previsto <strong>${esc(tons)}</strong></span>`);
       if (v.loa_m) extras.push(`<span>LOA <strong>${esc(String(v.loa_m).replace(".", ","))} m</strong></span>`);
-      if (v.ais?.seen) extras.push(`<span>AIS <strong>${esc(fmtAge(v.ais.seen))}</strong></span>`);
+      if (v.ais?.seen) extras.push(`<span>Último sinal AIS <strong>${esc(fmtShort(v.ais.seen))} (${esc(fmtAge(v.ais.seen))})</strong></span>`);
       if (v.ais_note) extras.push(`<span>${esc(v.ais_note)}</span>`);
 
       return `
