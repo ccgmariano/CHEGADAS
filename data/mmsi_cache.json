@@ -284,5 +284,27 @@
     "match_score": 195.0,
     "match_method": "openwaters_local_bbox",
     "resolved_at": "2026-12-28T16:22:47.068303Z"
+  },
+  "SWANSEA": {
+    "mmsi": 636016231,
+    "imo": 9629469,
+    "ais_name": "SWANSEA",
+    "flag": "LR",
+    "length": 271,
+    "ship_type": 70,
+    "match_score": 170.0,
+    "match_method": "openwaters_search",
+    "resolved_at": "2026-12-30T10:22:24.924637Z"
+  },
+  "IMO:9629469": {
+    "mmsi": 636016231,
+    "imo": 9629469,
+    "ais_name": "SWANSEA",
+    "flag": "LR",
+    "length": 271,
+    "ship_type": 70,
+    "match_score": 170.0,
+    "match_method": "openwaters_search",
+    "resolved_at": "2026-12-30T10:22:24.924637Z"
   }
 }
