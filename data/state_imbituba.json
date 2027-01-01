@@ -1,19 +1,19 @@
 {
   "port": "imbituba",
-  "updated_at": "2026-12-31T19:44:30.662001Z",
+  "updated_at": "2027-01-01T01:14:19.810371Z",
   "vessels": {
     "AFRICAN PETREL#01": {
       "name": "AFRICAN PETREL",
       "mmsi": 311001198,
       "was_berthed": false,
-      "last_status": "navegando",
-      "last_ais_seen": "2026-12-31T19:41:45Z",
+      "last_status": "previsto",
+      "last_ais_seen": "2026-12-31T20:43:32Z",
       "last_position": {
-        "lat": -24.649,
-        "lon": -43.800705
+        "lat": -24.804848333333332,
+        "lon": -43.94517333333333
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     },
     "CONDOR ARROW#05": {
       "name": "CONDOR ARROW",
@@ -23,7 +23,7 @@
       "last_ais_seen": null,
       "last_position": null,
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     },
     "GHIBLI#04": {
       "name": "GHIBLI",
@@ -36,33 +36,33 @@
         "lon": -46.484923333333334
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     },
     "OCEAN RELAY#01": {
       "name": "OCEAN RELAY",
       "mmsi": 538012218,
       "was_berthed": false,
-      "last_status": "previsto",
-      "last_ais_seen": "2026-12-31T19:24:11Z",
+      "last_status": "navegando",
+      "last_ais_seen": "2026-12-31T23:52:59Z",
       "last_position": {
-        "lat": -24.093706666666666,
-        "lon": -46.157963333333335
+        "lat": -24.151668333333337,
+        "lon": -46.15122833333333
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     },
     "BARTOLOMEU DIAS#121": {
       "name": "BARTOLOMEU DIAS",
       "mmsi": 710000872,
       "was_berthed": false,
       "last_status": "previsto",
-      "last_ais_seen": "2026-12-31T19:41:19Z",
+      "last_ais_seen": "2026-12-31T23:51:21Z",
       "last_position": {
-        "lat": -23.99270166666667,
-        "lon": -46.31407333333333
+        "lat": -23.920873333333336,
+        "lon": -46.35164333333333
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     },
     "SWANSEA#16": {
       "name": "SWANSEA",
@@ -72,59 +72,59 @@
       "last_ais_seen": null,
       "last_position": null,
       "first_seen": "2026-12-30T10:22:23.920827Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     },
     "KN PHOENIX#01": {
       "name": "KN PHOENIX",
       "mmsi": 352006849,
       "was_berthed": false,
       "last_status": "fundeado",
-      "last_ais_seen": "2026-12-31T19:42:38Z",
+      "last_ais_seen": "2027-01-01T01:12:36Z",
       "last_position": {
-        "lat": -28.237826666666667,
-        "lon": -48.60805333333334
+        "lat": -28.23819,
+        "lon": -48.607225
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     },
     "INDONESIAN BULKER#03": {
       "name": "INDONESIAN BULKER",
       "mmsi": 219031666,
       "was_berthed": true,
       "last_status": "atracado",
-      "last_ais_seen": "2026-12-31T19:43:36Z",
+      "last_ais_seen": "2027-01-01T01:13:36Z",
       "last_position": {
-        "lat": -28.228896666666667,
-        "lon": -48.65179666666667
+        "lat": -28.228911666666665,
+        "lon": -48.65170333333333
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     },
     "OLYMPIA LOGGER#01": {
       "name": "OLYMPIA LOGGER",
       "mmsi": 563306900,
       "was_berthed": true,
       "last_status": "atracado",
-      "last_ais_seen": "2026-12-31T19:43:36Z",
+      "last_ais_seen": "2027-01-01T01:13:36Z",
       "last_position": {
-        "lat": -28.230921666666667,
-        "lon": -48.650953333333334
+        "lat": -28.230976666666667,
+        "lon": -48.65087333333334
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     },
     "PAIWAN FORTUNE#01": {
       "name": "PAIWAN FORTUNE",
       "mmsi": 636026360,
       "was_berthed": true,
       "last_status": "atracado",
-      "last_ais_seen": "2026-12-31T19:44:30Z",
+      "last_ais_seen": "2027-01-01T01:11:30Z",
       "last_position": {
-        "lat": -28.230301666666666,
-        "lon": -48.653956666666666
+        "lat": -28.230323333333335,
+        "lon": -48.653913333333335
       },
       "first_seen": "2026-12-28T16:22:43.828625Z",
-      "last_updated": "2026-12-31T19:44:30.662001Z"
+      "last_updated": "2027-01-01T01:14:19.810371Z"
     }
   }
 }
