@@ -306,5 +306,49 @@
     "match_score": 170.0,
     "match_method": "openwaters_search",
     "resolved_at": "2026-12-30T10:22:24.924637Z"
+  },
+  "MERCOSUL ITAJAI": {
+    "mmsi": 710027240,
+    "imo": 9697002,
+    "ais_name": "MERCOSUL ITAJAI",
+    "flag": "BR",
+    "length": 195,
+    "ship_type": 71,
+    "match_score": 182.0,
+    "match_method": "openwaters_search",
+    "resolved_at": "2027-01-01T17:08:50.382362Z"
+  },
+  "IMO:9697002": {
+    "mmsi": 710027240,
+    "imo": 9697002,
+    "ais_name": "MERCOSUL ITAJAI",
+    "flag": "BR",
+    "length": 195,
+    "ship_type": 71,
+    "match_score": 182.0,
+    "match_method": "openwaters_search",
+    "resolved_at": "2027-01-01T17:08:50.382362Z"
+  },
+  "VTC PHOENIX": {
+    "mmsi": 574435000,
+    "imo": 9536337,
+    "ais_name": "VTC PHOENIX",
+    "flag": "VN",
+    "length": 153,
+    "ship_type": 70,
+    "match_score": 174.0,
+    "match_method": "openwaters_search",
+    "resolved_at": "2027-01-01T17:08:50.803192Z"
+  },
+  "IMO:9536337": {
+    "mmsi": 574435000,
+    "imo": 9536337,
+    "ais_name": "VTC PHOENIX",
+    "flag": "VN",
+    "length": 153,
+    "ship_type": 70,
+    "match_score": 174.0,
+    "match_method": "openwaters_search",
+    "resolved_at": "2027-01-01T17:08:50.803192Z"
   }
 }
