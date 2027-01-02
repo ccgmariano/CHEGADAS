@@ -538,6 +538,16 @@
       return `há ${(min / 60).toFixed(1).replace(".", ",")}h`;
     }
 
+    function fmtRemainingFromEta(etaIso, fallbackBr) {
+      if (!etaIso) return fallbackBr || "—";
+      const etaMs = new Date(etaIso).getTime();
+      if (Number.isNaN(etaMs)) return fallbackBr || fmtShort(etaIso);
+      const diffMin = Math.round((etaMs - Date.now()) / 60000);
+      if (diffMin <= 2) return "Chegando";
+      if (diffMin < 60) return `~${diffMin} min restantes`;
+      return `~${(diffMin / 60).toFixed(1).replace(".", ",")}h restantes`;
+    }
+
     function etaTs(v) {
       const iso = v.eta_dynamic || v.eta_lineup;
       if (!iso) return Number.MAX_SAFE_INTEGER;
@@ -570,9 +580,7 @@
           return (Number(a.berth) || 99) - (Number(b.berth) || 99);
         }
         if (a.status === "navegando") {
-          const ra = a.remaining_hours ?? Number.MAX_SAFE_INTEGER;
-          const rb = b.remaining_hours ?? Number.MAX_SAFE_INTEGER;
-          return ra - rb;
+          return etaTs(a) - etaTs(b);
         }
         return etaTs(a) - etaTs(b);
       });
@@ -583,14 +591,24 @@
       const label = STATUS_LABEL[st] || st;
       const berthText = v.berth ? `Berço ${v.berth}` : "Sem berço";
 
+      const seenMs = v.ais?.seen ? new Date(v.ais.seen).getTime() : NaN;
+      const ageHours = Number.isNaN(seenMs) ? 0 : (Date.now() - seenMs) / 3600000;
+      const aisExpired = !Number.isNaN(seenMs) && ageHours >= 3;
+
       let etaPrimary = fmtShort(v.eta_lineup);
       let etaSub = "Lineup";
       let etaLive = false;
 
       if (st === "navegando" && v.eta_dynamic) {
-        etaPrimary = v.remaining_br || fmtShort(v.eta_dynamic);
-        etaSub = `ETA ${fmtShort(v.eta_dynamic)}`;
-        etaLive = true;
+        if (aisExpired) {
+          etaPrimary = fmtShort(v.eta_lineup);
+          etaSub = `Lineup (AIS há ${(ageHours).toFixed(1).replace(".", ",")}h)`;
+          etaLive = false;
+        } else {
+          etaPrimary = fmtRemainingFromEta(v.eta_dynamic, v.remaining_br);
+          etaSub = `ETA ${fmtShort(v.eta_dynamic)}`;
+          etaLive = true;
+        }
       } else if (st === "atracado") {
         etaPrimary = v.etd_lineup ? `Saída ${fmtShort(v.etd_lineup)}` : "Operando";
         etaSub = `Atracou ${fmtShort(v.eta_lineup)}`;
@@ -602,8 +620,6 @@
       let aisHtml = `<span class="ais-muted">—</span>`;
       if (v.ais && v.ais_recent) {
         const line1 = [v.ais.distance_br, v.ais.speed_br].filter(Boolean).join(" · ");
-        const seenMs = v.ais.seen ? new Date(v.ais.seen).getTime() : NaN;
-        const ageHours = Number.isNaN(seenMs) ? 0 : (Date.now() - seenMs) / 3600000;
         const isStale = ageHours >= 2;
         const seenText = v.ais.seen ? `${fmtShort(v.ais.seen)} (${fmtAge(v.ais.seen)})` : "";
         const line2Parts = [v.ais.destination, seenText].filter(Boolean);
@@ -652,8 +668,12 @@
       if (!data) return;
 
       const s = data.summary || {};
-      document.getElementById("meta-inline").textContent =
-        `Atualizado ${fmtShort(data.updated_at)} · RDO ${fmtShort(data.rdo_emitted_at)}`;
+      const metaEl = document.getElementById("meta-inline");
+      const updMs = data.updated_at ? new Date(data.updated_at).getTime() : NaN;
+      const updAgeMin = Number.isNaN(updMs) ? 0 : Math.round((Date.now() - updMs) / 60000);
+      const updAgeTxt = data.updated_at ? ` (${fmtAge(data.updated_at)})` : "";
+      metaEl.textContent = `Atualizado ${fmtShort(data.updated_at)}${updAgeTxt} · RDO ${fmtShort(data.rdo_emitted_at)}`;
+      metaEl.classList.toggle("ais-stale", updAgeMin >= 60);
 
       document.getElementById("c-all").textContent = s.total ?? 0;
       document.getElementById("c-atracado").textContent = s.atracado ?? 0;

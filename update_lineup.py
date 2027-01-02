@@ -668,14 +668,18 @@ def process_port(
         ais_fresh = is_ais_fresh_for_dynamic(ais, now_utc)
 
         dist_km: float | None = None
+        dist_nm: float | None = None
         speed_kmh: float | None = None
+        sog_kn: float | None = None
         dest_raw: str | None = None
         dest_matches = False
 
         if ais_recent and ais:
             raw_km = haversine_km(ais["lat"], ais["lon"], port_lat, port_lon)
             dist_km = round(raw_km * coastal_factor, 2)
+            dist_nm = round(dist_km / NM_TO_KM, 2)
             sog = ais.get("sog_kn")
+            sog_kn = round(float(sog), 1) if sog is not None else 0.0
             speed_kmh = round(float(sog) * KNOT_TO_KMH, 1) if sog is not None else 0.0
             dest_raw = ais.get("destination")
             dest_matches = destination_matches_port(dest_raw, aliases)
@@ -704,9 +708,12 @@ def process_port(
             elif speed_kmh > SAILING_MIN_SPEED_KMH and dest_matches and ais_fresh:
                 status = "navegando"
                 eta_source = "ais_dynamic"
-                remaining_hours = round(dist_km / speed_kmh, 2)
-                remaining_br = format_remaining_br(remaining_hours)
-                eta_dynamic = (now_brt + timedelta(hours=remaining_hours)).isoformat()
+                seen_utc = _parse_iso_utc(ais.get("position_at") or ais.get("seen")) or now_utc
+                travel_hours = dist_km / speed_kmh
+                eta_dt = (seen_utc + timedelta(hours=travel_hours)).astimezone(BRT)
+                remaining_hours = round(max(0.0, (eta_dt - now_brt).total_seconds() / 3600.0), 2)
+                remaining_br = "Chegando" if remaining_hours <= 0.03 else format_remaining_br(remaining_hours)
+                eta_dynamic = eta_dt.isoformat()
             elif speed_kmh > SAILING_MIN_SPEED_KMH and dest_matches and not ais_fresh:
                 status = "previsto"
                 ais_note = f"Sinal AIS antigo (>{AIS_DYNAMIC_MAX_AGE_HOURS}h, provável alto-mar — mantido ETA do lineup)"
@@ -793,8 +800,10 @@ def process_port(
                     "lat": ais["lat"],
                     "lon": ais["lon"],
                     "distance_km": dist_km,
+                    "distance_nm": dist_nm,
                     "distance_br": f"{format_br_number(dist_km, 1)} km" if dist_km is not None else None,
                     "speed_kmh": speed_kmh,
+                    "sog_kn": sog_kn,
                     "speed_br": f"{format_br_number(speed_kmh, 1)} km/h" if speed_kmh is not None else None,
                     "destination": dest_raw,
                     "destination_matches_port": dest_matches,
